@@ -236,12 +236,8 @@ mortality_menu <- menuItem("Cause of Death",
                                               inline = FALSE)
 )
 ## Patients Window ------------------------------------------------------
-# Variable labels for interactive dropdown plots
-demographic_choices <- c("Age (years)" = "AGE", "Sex" = "SEX", "BMI (kg/m²)" = "BMI",
-                         "Systolic BP" = "SYSBP", "Diastolic BP" = "DIABP")
-
-# Variables labels for table dropdown menu
-table1_vars <- list("Demographics" = list("Age (years)" = "AGE", 
+# Variables labels for dropdown menus
+vars <- list("Demographics" = list("Age (years)" = "AGE", 
                                           "Sex" = "SEX", 
                                           "Ethnicity" = "RACE",
                                           "BMI (kg/m²)" = "BMI"),
@@ -268,6 +264,22 @@ table1_vars <- list("Demographics" = list("Age (years)" = "AGE",
                                         "Other Vasodilators" = "VASOD",
                                         "Dose of Digoxin/Placebo Prescribed" = "DIGDOSE"))
 
+# Function to classify variables into continuous vs categorical
+sort_vars <- function(vars, df) {
+  vars <- unlist(vars)
+  cont_vars <- c()
+  cat_vars <- c()
+  for(v in vars){
+    x <- df[[v]]
+    if(is_cat(x)){
+      cat_vars <- c(cat_vars, v)
+    } else{
+      cont_vars <- c(cont_vars, v)
+    }
+  }
+  list(continuous = cont_vars, categorical = cat_vars)
+}
+
 #Table box formatting
 demo_table_box <- box(
   title = "Placebo vs Treatment Table",
@@ -276,9 +288,9 @@ demo_table_box <- box(
   collapsible = TRUE,
   width = 6,
   pickerInput(
-    inputId  = "table1_vars",
+    inputId  = "vars",
     label    = "Select variables",
-    choices  = table1_vars,
+    choices  = vars,
     selected = c("AGE", "SEX", "RACE", "BMI"),
     multiple = TRUE,
     options  = pickerOptions(
@@ -295,10 +307,11 @@ demo_table_box <- box(
 
 # Patients panel body
 patients_view <- tabPanelBody("patients_view",
-                              # Dropdown to choose demographic feature to plot
-                              selectInput("patient_demographics",
+                              # Dropdown to choose variable to plot
+                              selectInput("vars",
                                           "Select Feature",
-                                          choices = demographic_choices),
+                                          choices = vars),
+                              if 
                               # Row with boxes for interactive plots
                               fluidRow(
                                 box(title = textOutput("demo_plot_title", inline = TRUE), 
@@ -320,148 +333,12 @@ patients_view <- tabPanelBody("patients_view",
 # SERVER -----------------------------------------------------
 demographics_server <- function(input, output, session, data) {
   
-  # Generate box title based on demographic feature selected (for histogram/barchart)
-  output$demo_plot_title <- renderText({
-    # Wait until a feature has been selected
-    req(input$patient_demographics)
-    # Use display label whose value matches the selected feature name
-    var_label <- names(demographic_choices)[demographic_choices == input$patient_demographics]
-    paste(var_label, "Distribution by Treatment Group")
-  })
-  
-  # Generate box title based on demographic feature selected (for violin plot/barchart)
-  output$violin_plot_title <- renderText({
-    req(input$patient_demographics)
-    var_label <- names(demographic_choices)[demographic_choices == input$patient_demographics]
-    if(input$patient_demographics == "SEX"){
-      "Sex Composition within each treatment group (%)"
-    }
-    else{
-      paste(var_label, "Distribution by Treatment Group")
-    }
-  })
-  
-  ## First Plot ---------------------------------------------------------
-  # Interactive plot of the selected demographic feature, split by treatment arm
-  output$plot_demographic <- renderPlotly({
-    req(input$patient_demographics)
-    
-    # Selected column/feature and its label
-    var <- input$patient_demographics
-    var_label <- names(demographic_choices)[demographic_choices == var]
-    
-    # Drop rows with missing values in the selected variable
-    plot_data <- data() %>%
-      # .data[[var]] selects the column from the data by its string name
-      filter(!is.na(.data[[var]]))
-    
-    # Generate message if the sidebar filters leave no patients, otherwise return the filtered data
-    validate(need(nrow(plot_data) > 0, "No patients match the current filters."))
-    
-    # Generating counts for SEX barchart
-    plot_counts <- plot_data %>%
-      count(.data[[var]], TRTMT) %>%
-      # Formatting hover text for plot
-      mutate(hover_text = sprintf("%s: %s<br>Treatment: %s<br>Participants: %d", var_label, .data[[var]], TRTMT, n))
-    
-    
-    # Plot for categorical variables, if/else statement depending on variable chosen from dropdown
-    if (var == "SEX") {
-      p <- ggplot(plot_counts, aes(x = .data[[var]], y = n, fill = TRTMT, text = hover_text)) +
-        geom_col(position = "dodge") +
-        scale_fill_manual(values = c("Placebo" = colour1,
-                                     "Treatment" = colour2)) +
-        labs(x = var_label, y = "Number of Participants", fill = "Treatment Arm") +
-        theme_bw()
-    } else {
-      # Plot for continuous variables
-      p <- ggplot(plot_data, aes(x = .data[[var]], fill = TRTMT)) +
-        geom_histogram(position = "identity", alpha = 0.5, bins = 50,
-                       aes(text = sprintf("%s ~%.2f<br>Participants: %d<br>Treatment: %s",
-                                          var_label,
-                                          after_stat(x),
-                                          after_stat(count),
-                                          levels(plot_data$TRTMT)[after_stat(group)]))) +
-        scale_x_continuous(n.breaks = 12) +
-        scale_y_continuous(n.breaks = 5) +
-        scale_fill_manual(values = c("Placebo" = colour1,
-                                     "Treatment" = colour2)) +
-        labs(x = var_label, y = "Number of Participants", fill = "Treatment Arm") +
-        theme_bw()
-    }
-    # Generate interactive plotly plot with formatted hover text
-    ggplotly(p, tooltip = "text")
-  })
-  
-  ## Second Plot ------------------------------------------------------------------
-  # Interactive plot of the selected demographic feature, split by treatment arm
-  output$plot_violin <- renderPlotly({
-    req(input$patient_demographics)
-    
-    # Selected column/feature and its label
-    var <- input$patient_demographics
-    var_label <- names(demographic_choices)[demographic_choices == var]
-    
-    # Drop rows with missing values in the selected variable
-    plot_data <- data() %>%
-      # .data[[var]] selects the column from the data by its string name
-      filter(!is.na(.data[[var]]))
-    
-    # Generate message if the sidebar filters leave no patients
-    validate(need(nrow(plot_data) > 0, "No patients match the current filters."))
-    
-    # Filter data so at least 2 patients present in a treatment arm
-    plot_violin_data <- plot_data %>%
-      group_by(TRTMT) %>%
-      filter(n() >= 2) %>%
-      ungroup()
-    
-    # Generate message if the sidebar filters leave less than 2 patients/arm
-    validate(need(nrow(plot_violin_data) > 0,
-                  "At least 2 patients per treatment arm are needed to draw this plot."))
-    
-    # Plot for categorical variables, if/else statement depending on variable chosen from dropdown
-    if (var == "SEX") {
-      #Generating treatment arm percentages for SEX barchart
-      plot_trtmt_arm_pct <- plot_data %>%
-        # Create category column for variable chosen
-        mutate(category = .data[[var]]) %>%
-        # Generate counts for treatment and the category
-        count(TRTMT, category) %>%
-        # Group by treatment arm
-        group_by(TRTMT) %>%
-        # Create column with percentages
-        mutate(pct = n / sum(n) * 100,
-               # Formatting hover text for plot
-               hover_text = sprintf("%s: %s<br>Treatment: %s<br>%.2f%% of arm (n = %d)",
-                                    var_label, category, TRTMT, pct, n)) %>%
-        ungroup()
-      
-      p <- ggplot(plot_trtmt_arm_pct, aes(x = category, y = pct, fill = TRTMT, text = hover_text)) +
-        geom_col(position = "dodge") +
-        scale_fill_manual(values = c("Placebo" = colour1,
-                                     "Treatment" = colour2)) +
-        labs(x = var_label, y = "% of Treatment Group", fill = "Treatment Arm") +
-        theme_bw()
-      # Generate interactive plotly plot with formatted hover text
-      ggplotly(p, tooltip = "text")
-    } else {
-      p <- ggplot(plot_violin_data, aes(x = TRTMT, y = .data[[var]], fill = TRTMT)) +
-        geom_violin(alpha = 0.5) +
-        geom_boxplot(width = 0.2, colour = colour3) +
-        scale_fill_manual(values = c("Placebo" = colour1,
-                                     "Treatment" = colour2)) +
-        labs(x = "Treatment Group", y = var_label) +
-        theme_bw() 
-      # Generate interactive plotly plot
-      ggplotly(p)
-    }
-  })
+
 
   ## Table -----------------------------------------------------------------------
   # Table to compare treatment arms for each variable selected in dropdown
   output$table1_out <- render_gt({
-    vars <- input$table1_vars
+    vars <- input$vars
     # Generate message if no variable selected
     validate(need(length(vars) > 0, "Select at least one variable."))
     
