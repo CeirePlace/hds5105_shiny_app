@@ -282,8 +282,9 @@ sort_vars <- function(vars, df) {
 # Plot options per variable type
 plot_options <- list(
   continuous  = c("Histogram" = "hist",
-                  "Boxplot"   = "box",
-                  "Density"   = "density"),
+                  "Boxplot" = "box",
+                  "Density" = "density",
+                  "Violin" = "violin"),
   categorical = c("Bar chart" = "bar",
                   "Pie chart" = "pie")
 )
@@ -332,7 +333,7 @@ patients_view <- tabPanelBody("patients_view",
                               demo_table_box
                               )
 
-# SERVER -----------------------------------------------------
+# SERVER -------------------------------------------------------------------------
 demographics_server <- function(input, output, session, data) {
   # Sorted variables
   sorted <- sort_vars(table_vars, dig.df)
@@ -351,18 +352,8 @@ demographics_server <- function(input, output, session, data) {
     updateSelectInput(session, "plot",
                        choices = plot_choices())
   })
-  
-  
-  
-  
-  
-  
  
   
-  
-  
-
-
   ## Table -----------------------------------------------------------------------
   # Table to compare treatment arms for each variable selected in dropdown
   output$table1_out <- render_gt({
