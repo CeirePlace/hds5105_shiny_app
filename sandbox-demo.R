@@ -236,13 +236,32 @@ demographic_choices <- c("Age" = "AGE", "Sex" = "SEX", "BMI" = "BMI",
                          "Systolic BP" = "SYSBP", "Diastolic BP" = "DIABP")
 
 # Variables labels for table dropdown menu
-table1_vars <- c("AGE", "RACE", "SEX", "EJF_PER", 
-                 "BMI", "KLEVEL", "CREAT", "CHFDUR",
-                 "NSYM", "DIABP", "SYSBP", "FUNCTCLS",
-                 "CHFETIOL", "PREVMI", "ANGINA", "DIABETES",
-                 "HYPERTEN", "DIGUSE", "DIURETK", "DIURET", 
-                 "KSUPP", "ACEINHIB", "NITRATES", "HYDRAL", 
-                 "VASOD", "DIGDOSE")
+table1_vars <- list("Demographics" = list("Age" = "AGE", 
+                                          "Sex" = "SEX", 
+                                          "Ethnicity" = "RACE",
+                                          "BMI" = "BMI"),
+                    "Measurements" = list("Serum Potassium Level (mmol/L)" = "KLEVEL",  
+                                          "Serum Creatinine (mg/dL)" = "CREAT",
+                                          "Systolic BP (mmHg)" = "SYSBP", 
+                                          "Diastolic BP (mmHg)" = "DIABP"),
+                    "Heart Failure Profile" = list("Duration of Congestive Heart Failure(CHF) (months)" = "CHFDUR",
+                                                   "Etiology of CHF" = "CHFETIOL",
+                                                   "NYHA Class" = "FUNCTCLS",
+                                                   "Ejection Fraction (%)" = "EJF_PER",
+                                                   "Number of Symptoms of Congestive Heart Failure(CHF)" = "NSYM"),
+                    "Medical History" = list("Previous Myocardial Infarction" = "PREVMI",
+                                             "Current Angina" = "ANGINA",
+                                             "History of Diabetes" = "DIABETES",
+                                             "Hypertension" = "HYPERTEN"),
+                    "Medication" = list("Previous Digoxin Use" = "DIGUSE",
+                                        "Potassium Sparing Diuretics" = "DIURETK",
+                                        "Other Diuretics" = "DIURET",
+                                        "Potassium Supplements" = "KSUPP",
+                                        "ACE Inhibitors" = "ACEINHIB",
+                                        "Nitrates" = "NITRATES",
+                                        "Hydralazine" = "HYDRAL",
+                                        "Other Vasodilators" = "VASOD",
+                                        "Dose of Digoxin/Placebo Prescribed" = "DIGDOSE"))
 
 #Table box formatting
 demo_table_box <- box(
@@ -250,12 +269,12 @@ demo_table_box <- box(
   status = "primary",
   solidHeader = TRUE,
   collapsible = TRUE,
-  width = 10,
+  width = 6,
   pickerInput(
     inputId  = "table1_vars",
     label    = "Select variables",
     choices  = table1_vars,
-    selected = table1_vars,
+    selected = c("AGE", "SEX", "RACE", "BMI"),
     multiple = TRUE,
     options  = pickerOptions(
       container = "body",
@@ -266,7 +285,7 @@ demo_table_box <- box(
     ),
     width = "100%"
   ),
-  uiOutput("table1_out")
+  gt_output("table1_out")
 )
 
 # Patients panel body
@@ -447,7 +466,13 @@ demographics_server <- function(input, output, session, data) {
                   "Both treatment arms must be selected in the Treatment Arm filter to compare Placebo vs Treatment."
                   ))
   df %>%
-    tbl_summary(include = vars, by = TRTMT) %>%
+    tbl_summary(include = vars, 
+                by = TRTMT,
+                missing = "no") %>%
+    add_p() %>%
+    modify_header(label = "**Variables**") %>%
+    bold_labels() %>%
+    add_overall() %>%
     as_gt()
     })
 }
