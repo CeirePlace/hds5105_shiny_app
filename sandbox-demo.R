@@ -266,7 +266,7 @@ table_vars <- list("Demographics" = list("Age (years)" = "AGE",
 
 # Function to classify variables into continuous vs categorical
 sort_vars <- function(vars, df) {
-  variables <- unlist(vars)                      # nested list → flat character vector of codes
+  variables <- unlist(vars)
   cont_vars <- c()
   cat_vars  <- c()
   for (v in variables) {
@@ -274,7 +274,7 @@ sort_vars <- function(vars, df) {
       cat_vars <- c(cat_vars, v)
     } else {
       cont_vars <- c(cont_vars, v)
-    }
+    } 
   }
   list(continuous = cont_vars, categorical = cat_vars)
 }
@@ -336,18 +336,25 @@ patients_view <- tabPanelBody("patients_view",
 demographics_server <- function(input, output, session, data) {
   # Sorted variables
   sorted <- sort_vars(table_vars, dig.df)
-  # 
-  plot_choices <- if(input$plot_var %in% sorted$continuous){
-    choices = plot_options$continuous
-    } else{
-      choices = plot_options$categorical
-      }
-  
-  observeEvent(input$plot_var,{
+  # Create plot_choices in reactive block so will update when input changes
+  plot_choices <- reactive({
     req(input$plot_var)
-    updateSelectInput(session, "plot",
-                      choices = plot_choices)
+    plot_choices <- if(input$plot_var %in% sorted$continuous){
+      plot_options$continuous
+    } else{
+      plot_options$categorical
+    }
   })
+  
+  # Change the plot dropdown to match the variable dropdown input
+  observe({
+    updateSelectInput(session, "plot",
+                       choices = plot_choices())
+  })
+  
+  
+  
+  
   
   
  
