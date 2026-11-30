@@ -9,6 +9,7 @@ if (!require("survminer")) install.packages("survminer")
 if (!require("shinyWidgets")) install.packages("shinyWidgets")
 if (!require("forcats")) install.packages("forcats")
 if (!require("shinyjs")) install.packages("shinyjs")
+if (!require("table1")) install.packages("table1")
 
 # Load packages
 library(shiny)
@@ -21,6 +22,7 @@ library(survminer)
 library(shinyWidgets)
 library(forcats)
 library(shinyjs)
+library(table1)
 
 # Data 
 dig.df <-read.csv("data/DIG.csv")
@@ -48,7 +50,7 @@ dig.df <- dig.df %>%
          KLEVEL = as.numeric(KLEVEL),
          CREAT = as.numeric(CREAT),
          CHFDUR = as.numeric(CHFDUR),
-         NYSM = as.factor(NSYM),
+         NSYM = as.factor(NSYM),
          DIABP = as.numeric(DIABP),
          SYSBP = as.numeric(SYSBP),
          FUNCTCLS = as.factor(FUNCTCLS),
@@ -108,45 +110,44 @@ dig.df <- dig.df %>%
   mutate(DEATH_month = round(DEATHDAY/30), CVD_month = round(CVDDAYS/30), 
          WHF_month = round(WHFDAYS/30))
 
-df <- data() 
 #Labelling Variables
-label(df$ID) <- "Patient ID"
-label(df$TRTMT) <- "Treatment Group"
-label(df$AGE) <- "Age (years)"
-label(df$RACE) <- "Ethnicity"
-label(df$SEX) <- "Sex"
-label(df$EJF_PER) <- "Ejection Fraction (percent)"
-label(df$BMI) <- "BMI (kg/m²)"
-label(df$KLEVEL) <- "Serum Potassium Level (mmol/L)"
-label(df$CREAT) <- "Serum Creatinine (mg/dL)"
-label(df$CHFDUR) <- "Duration of Congestive Heart Failure (CHF) (months)"
-lable(df$NSYM) <- "Number of Symptoms of CHF"
-label(df$DIABP) <- "Diastolic BP (mmHg)"
-label(df$SYSBP) <- "Systolic BP (mmHg)"
-label(df$FUNCTCLS) <- "NYHA Class"
-label(df$CHFETIOL) <- "Etiology of CHF"
-label(df$PREVMI) <- "Previous Myocardial Infarction"
-label(df$ANGINA) <- "Current Angina"
-label(df$DIABETES) <- "History of Diabetes"
-label(df$HYPERTEN) <- "Hypertension"
-label(df$DIGUSE) <- "Previous Digoxin Use"
-label(df$DIURETK) <- "Potassium Sparing Diuretics"
-label(df$DIURET) <- "Other Diuretics"
-label(df$KSUPP) <- "Potassium Supplements"
-label(df$ACEINHIB) <- "ACE Inhibitors"
-label(df$NITRATES) <- "Nitrates"
-label(df$HYDRAL) <- "Hydralazine"
-label(df$VASOD) <- "Other Vasodilators"
-label(df$DIGDOSE) <- "Dose of Digoxin/Placebo Prescribed"
-label(df$CVD) <- "Cardiovascular Disease"
-label(df$WHF) <- "Worsening Heart Failure"
-label(df$DIG) <- "Digoxin Toxicity"
-label(df$HOSP) <- "Any Hospitalisation"
-label(df$HOSPDAYS) <- "Days randomization to First of Any Hospitalisation"
-label(df$DEATHDAY) <- "Days till last followup or death"
-label(df$CVDDAYS) <- "Days randomization to First CVD Hosp"
-label(df$WHFDAYS) <- "Days randomization to First WHF Hosp"
-label(df$REASON). <- "Cause of Death"
+label(dig.df$ID) <- "Patient ID"
+label(dig.df$TRTMT) <- "Treatment Group"
+label(dig.df$AGE) <- "Age (years)"
+label(dig.df$RACE) <- "Ethnicity"
+label(dig.df$SEX) <- "Sex"
+label(dig.df$EJF_PER) <- "Ejection Fraction (percent)"
+label(dig.df$BMI) <- "BMI (kg/m²)"
+label(dig.df$KLEVEL) <- "Serum Potassium Level (mmol/L)"
+label(dig.df$CREAT) <- "Serum Creatinine (mg/dL)"
+label(dig.df$CHFDUR) <- "Duration of Congestive Heart Failure (CHF) (months)"
+label(dig.df$NSYM) <- "Number of Symptoms of CHF"
+label(dig.df$DIABP) <- "Diastolic BP (mmHg)"
+label(dig.df$SYSBP) <- "Systolic BP (mmHg)"
+label(dig.df$FUNCTCLS) <- "NYHA Class"
+label(dig.df$CHFETIOL) <- "Etiology of CHF"
+label(dig.df$PREVMI) <- "Previous Myocardial Infarction"
+label(dig.df$ANGINA) <- "Current Angina"
+label(dig.df$DIABETES) <- "History of Diabetes"
+label(dig.df$HYPERTEN) <- "Hypertension"
+label(dig.df$DIGUSE) <- "Previous Digoxin Use"
+label(dig.df$DIURETK) <- "Potassium Sparing Diuretics"
+label(dig.df$DIURET) <- "Other Diuretics"
+label(dig.df$KSUPP) <- "Potassium Supplements"
+label(dig.df$ACEINHIB) <- "ACE Inhibitors"
+label(dig.df$NITRATES) <- "Nitrates"
+label(dig.df$HYDRAL) <- "Hydralazine"
+label(dig.df$VASOD) <- "Other Vasodilators"
+label(dig.df$DIGDOSE) <- "Dose of Digoxin/Placebo Prescribed"
+label(dig.df$CVD) <- "Cardiovascular Disease"
+label(dig.df$WHF) <- "Worsening Heart Failure"
+label(dig.df$DIG) <- "Digoxin Toxicity"
+label(dig.df$HOSP) <- "Any Hospitalisation"
+label(dig.df$HOSPDAYS) <- "Days randomization to First of Any Hospitalisation"
+label(dig.df$DEATHDAY) <- "Days till last followup or death"
+label(dig.df$CVDDAYS) <- "Days randomization to First CVD Hosp"
+label(dig.df$WHFDAYS) <- "Days randomization to First WHF Hosp"
+label(dig.df$DEATHREASON) <- "Cause of Death"
 
 colour1<- "#A2CD5A"
 colour2<- "#CD661D"
