@@ -237,7 +237,7 @@ mortality_menu <- menuItem("Cause of Death",
 )
 ## Patients Window ------------------------------------------------------
 # Variables labels for dropdown menus
-vars <- list("Demographics" = list("Age (years)" = "AGE", 
+table_vars <- list("Demographics" = list("Age (years)" = "AGE", 
                                           "Sex" = "SEX", 
                                           "Ethnicity" = "RACE",
                                           "BMI (kg/m²)" = "BMI"),
@@ -266,19 +266,27 @@ vars <- list("Demographics" = list("Age (years)" = "AGE",
 
 # Function to classify variables into continuous vs categorical
 sort_vars <- function(vars, df) {
-  vars <- unlist(vars)
+  variables <- unlist(vars)                      # nested list → flat character vector of codes
   cont_vars <- c()
-  cat_vars <- c()
-  for(v in vars){
-    x <- df[[v]]
-    if(is_cat(x)){
+  cat_vars  <- c()
+  for (v in variables) {
+    if (!is.numeric(df[[v]])) {
       cat_vars <- c(cat_vars, v)
-    } else{
+    } else {
       cont_vars <- c(cont_vars, v)
     }
   }
   list(continuous = cont_vars, categorical = cat_vars)
 }
+
+# Plot options per variable type
+plot_options <- list(
+  continuous  = c("Histogram" = "hist",
+                  "Boxplot"   = "box",
+                  "Density"   = "density"),
+  categorical = c("Bar chart" = "bar",
+                  "Pie chart" = "pie")
+)
 
 #Table box formatting
 demo_table_box <- box(
@@ -288,9 +296,9 @@ demo_table_box <- box(
   collapsible = TRUE,
   width = 6,
   pickerInput(
-    inputId  = "vars",
+    inputId  = "table_vars",
     label    = "Select variables",
-    choices  = vars,
+    choices  = table_vars,
     selected = c("AGE", "SEX", "RACE", "BMI"),
     multiple = TRUE,
     options  = pickerOptions(
@@ -308,37 +316,50 @@ demo_table_box <- box(
 # Patients panel body
 patients_view <- tabPanelBody("patients_view",
                               # Dropdown to choose variable to plot
-                              selectInput("vars",
-                                          "Select Feature",
-                                          choices = vars),
-                              if 
-                              # Row with boxes for interactive plots
-                              fluidRow(
-                                box(title = textOutput("demo_plot_title", inline = TRUE), 
-                                    status = "primary", 
-                                    solidHeader = TRUE,
-                                    collapsible = TRUE, 
-                                    width = 6,
-                                    plotlyOutput("plot_demographic", height = 350)),
-                                box(title = textOutput("violin_plot_title", inline = TRUE), 
-                                    status = "primary", 
-                                    solidHeader = TRUE,
-                                    collapsible = TRUE, 
-                                    width = 6,
-                                    plotlyOutput("plot_violin", height = 350)),
-                                demo_table_box
+                              wellPanel(
+                                fluidRow(
+                                  column(6, 
+                                         selectInput("plot_var",
+                                                     "Select a variable",
+                                                     choices = vars)),
+                                  column(6,
+                                         selectInput("plot", 
+                                                     "Select a plot",
+                                                     choices = NULL))
+                                )
+                              ),
+                              plotOutput("plot"),
+                              demo_table_box
                               )
-)
 
 # SERVER -----------------------------------------------------
 demographics_server <- function(input, output, session, data) {
+  # Sorted variables
+  sorted <- sort_vars(table_vars, dig.df)
+  # 
+  plot_choices <- if(input$plot_var %in% sorted$continuous){
+    choices = plot_options$continuous
+    } else{
+      choices = plot_options$categorical
+      }
+  
+  observeEvent(input$plot_var,{
+    req(input$plot_var)
+    updateSelectInput(session, "plot",
+                      choices = plot_choices)
+  })
+  
+  
+ 
+  
+  
   
 
 
   ## Table -----------------------------------------------------------------------
   # Table to compare treatment arms for each variable selected in dropdown
   output$table1_out <- render_gt({
-    vars <- input$vars
+    vars <- input$table_vars
     # Generate message if no variable selected
     validate(need(length(vars) > 0, "Select at least one variable."))
     
