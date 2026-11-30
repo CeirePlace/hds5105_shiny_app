@@ -236,8 +236,13 @@ demographic_choices <- c("Age" = "AGE", "Sex" = "SEX", "BMI" = "BMI",
                          "Systolic BP" = "SYSBP", "Diastolic BP" = "DIABP")
 
 # Variables labels for table dropdown menu
-table1_vars <- c("Age" = "AGE", "Sex" = "SEX", "BMI" = "BMI",
-                 "Systolic BP" = "SYSBP", "Diastolic BP" = "DIABP")
+table1_vars <- c("AGE", "RACE", "SEX", "EJF_PER", 
+                 "BMI", "KLEVEL", "CREAT", "CHFDUR",
+                 "NSYM", "DIABP", "SYSBP", "FUNCTCLS",
+                 "CHFETIOL", "PREVMI", "ANGINA", "DIABETES",
+                 "HYPERTEN", "DIGUSE", "DIURETK", "DIURET", 
+                 "KSUPP", "ACEINHIB", "NITRATES", "HYDRAL", 
+                 "VASOD", "DIGDOSE")
 
 #Table box formatting
 demo_table_box <- box(
@@ -431,7 +436,7 @@ demographics_server <- function(input, output, session, data) {
 
   ## Table -----------------------------------------------------------------------
   # Table to compare treatment arms for each variable selected in dropdown
-  output$table1_out <- renderUI({
+  output$table1_out <- render_gt({
     vars <- input$table1_vars
     # Generate message if no variable selected
     validate(need(length(vars) > 0, "Select at least one variable."))
@@ -441,13 +446,8 @@ demographics_server <- function(input, output, session, data) {
     validate(need(nlevels(df$TRTMT) == 2,
                   "Both treatment arms must be selected in the Treatment Arm filter to compare Placebo vs Treatment."
                   ))
-    
-    f <- as.formula(paste("~", paste(vars, collapse = " + "), "| TRTMT"))
-    
-    HTML(table1::table1(
-      f,
-      data      = df,
-      overall   = FALSE
-    ))
-  })
+  df %>%
+    tbl_summary(include = vars, by = TRTMT) %>%
+    as_gt()
+    })
 }
