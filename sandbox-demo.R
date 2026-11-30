@@ -37,7 +37,8 @@ demographics_menu <- menuItem("Demographics",
                                 min = min(dig.df$AGE, na.rm = TRUE),
                                 max = max(dig.df$AGE, na.rm=TRUE),
                                 step = 1,
-                                sep = ""
+                                sep = "",
+                                ticks = FALSE
                               ),
                               # Ethnicity checkboxes
                               prettyCheckboxGroup(
@@ -59,7 +60,8 @@ demographics_menu <- menuItem("Demographics",
                                 min = min(dig.df$BMI, na.rm = TRUE),
                                 max = max(dig.df$BMI, na.rm = TRUE),
                                 step = 1,
-                                sep = ""
+                                sep = "",
+                                ticks = FALSE
                               ),
                               # Slider for SYSBP
                               sliderInput(
@@ -69,7 +71,8 @@ demographics_menu <- menuItem("Demographics",
                                 min = min(dig.df$SYSBP, na.rm = TRUE),
                                 max = max(dig.df$SYSBP, na.rm = TRUE),
                                 step = 1,
-                                sep = ""
+                                sep = "",
+                                ticks = FALSE
                               ),
                               # Slider for DIABP
                               sliderInput(
@@ -79,7 +82,8 @@ demographics_menu <- menuItem("Demographics",
                                 min = min(dig.df$DIABP, na.rm = TRUE),
                                 max = max(dig.df$DIABP, na.rm = TRUE),
                                 step = 1,
-                                sep = ""
+                                sep = "",
+                                ticks = FALSE
                               )
 )
 
@@ -218,7 +222,8 @@ medication_menu <- menuItem("Medication",
                                         min = min(dig.df$DIGDOSE, na.rm = TRUE),
                                         max = max(dig.df$DIGDOSE, na.rm = TRUE),
                                         step = 0.005,
-                                        sep = "")
+                                        sep = "",
+                                        ticks = FALSE)
 )
 
 ## Mortality Menu -----------------------------------------------------
@@ -232,20 +237,20 @@ mortality_menu <- menuItem("Cause of Death",
 )
 ## Patients Window ------------------------------------------------------
 # Variable labels for interactive dropdown plots
-demographic_choices <- c("Age" = "AGE", "Sex" = "SEX", "BMI" = "BMI",
+demographic_choices <- c("Age (years)" = "AGE", "Sex" = "SEX", "BMI (kg/m²)" = "BMI",
                          "Systolic BP" = "SYSBP", "Diastolic BP" = "DIABP")
 
 # Variables labels for table dropdown menu
-table1_vars <- list("Demographics" = list("Age" = "AGE", 
+table1_vars <- list("Demographics" = list("Age (years)" = "AGE", 
                                           "Sex" = "SEX", 
                                           "Ethnicity" = "RACE",
-                                          "BMI" = "BMI"),
+                                          "BMI (kg/m²)" = "BMI"),
                     "Measurements" = list("Serum Potassium Level (mmol/L)" = "KLEVEL",  
                                           "Serum Creatinine (mg/dL)" = "CREAT",
                                           "Systolic BP (mmHg)" = "SYSBP", 
                                           "Diastolic BP (mmHg)" = "DIABP"),
                     "Heart Failure Profile" = list("Duration of Congestive Heart Failure(CHF) (months)" = "CHFDUR",
-                                                   "Etiology of CHF" = "CHFETIOL",
+                                                   "Etiology of Congestive Heart Failure(CHF)" = "CHFETIOL",
                                                    "NYHA Class" = "FUNCTCLS",
                                                    "Ejection Fraction (%)" = "EJF_PER",
                                                    "Number of Symptoms of Congestive Heart Failure(CHF)" = "NSYM"),
