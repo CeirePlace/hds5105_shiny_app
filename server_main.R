@@ -4,7 +4,7 @@
 server <- function(input, output, session) {
   # Filter dataset
   data <- reactive({
-    dig.df <- dig.df %>%
+    df <- dig.df %>%
       filter(
         SEX %in% input$sexInput,
         TRTMT %in% input$TrtmtArmInput,
@@ -32,14 +32,18 @@ server <- function(input, output, session) {
         DIGDOSE >= input$digdoseInput[1],
         DIGDOSE <= input$digdoseInput[2]
       ) %>%
-      # Filtering Serum potassium to remove outlier
-      filter(KLEVEL < 400) %>%
       # Drop arm with no patients
       mutate(TRTMT = droplevels(TRTMT)) 
     # Generate message if the sidebar filters leave no patients, otherwise return the filtered data
-    validate(need(nrow(dig.df) > 0, "No patients match the current filters."))
-    dig.df
+    validate(need(nrow(df) > 0, "No patients match the current filters."))
+    df
   })
+  ## Checking NA's in original dataset--------------------------------------------------
+  dig.df %>%
+    summarise(across(everything(), ~ sum(is.na(.x))))
+
+ nrow(dig.df)  
+ nrow(df)
   
   # Switch to ABOUT view page when about button is clicked
   observeEvent(input$about, {
