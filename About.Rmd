@@ -1,5 +1,5 @@
 ---
-title: "About.md"
+title: "about.md"
 author: "Ceire Burke, Sara Bartolo"
 date: "2026-11-30"
 output: html_document
