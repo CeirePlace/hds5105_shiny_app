@@ -4,7 +4,7 @@
 server <- function(input, output, session) {
   # Filter dataset
   data <- reactive({
-    df <- dig.df %>%
+    dig.df <- dig.df %>%
       filter(
         SEX %in% input$sexInput,
         TRTMT %in% input$TrtmtArmInput,
@@ -30,12 +30,15 @@ server <- function(input, output, session) {
         HYDRAL %in% input$hydralInput,
         VASOD %in% input$vasodInput,
         DIGDOSE >= input$digdoseInput[1],
-        DIGDOSE <= input$digdoseInput[2],
-        DEATHREASON %in% input$deathreasonInput
-      )
+        DIGDOSE <= input$digdoseInput[2]
+      ) %>%
+      # Filtering Serum potassium to remove outlier
+      filter(KLEVEL < 400) %>%
+      # Drop arm with no patients
+      mutate(TRTMT = droplevels(TRTMT)) 
     # Generate message if the sidebar filters leave no patients, otherwise return the filtered data
-    validate(need(nrow(df) > 0, "No patients match the current filters."))
-    df
+    validate(need(nrow(dig.df) > 0, "No patients match the current filters."))
+    dig.df
   })
   
   # Switch to ABOUT view page when about button is clicked
@@ -57,7 +60,7 @@ server <- function(input, output, session) {
   require_one <- function(inputid, re_selections) {
     observeEvent(input[[inputid]], {
       if (length(input[[inputid]]) == 0) {
-        updateCheckboxGroupInput(session, inputid, selected = re_selections)
+        updatePrettyCheckboxGroup(session, inputid, selected = re_selections)
         } 
       }, ignoreNULL = FALSE)
   }

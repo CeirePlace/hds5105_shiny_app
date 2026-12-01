@@ -9,6 +9,8 @@ if (!require("survminer")) install.packages("survminer")
 if (!require("shinyWidgets")) install.packages("shinyWidgets")
 if (!require("forcats")) install.packages("forcats")
 if (!require("shinyjs")) install.packages("shinyjs")
+if (!require("gtsummary")) install.packages("gtsummary")
+if(!require("table1")) install.packages("table1")
 
 # Load packages
 library(shiny)
@@ -21,6 +23,9 @@ library(survminer)
 library(shinyWidgets)
 library(forcats)
 library(shinyjs)
+library(gtsummary)
+library(gt)
+library(table1)
 
 # Data 
 dig.df <-read.csv("data/DIG.csv")
@@ -29,9 +34,10 @@ dig.df <-read.csv("data/DIG.csv")
 
 # Select columns and convert to relevant datatype
 dig.df <- dig.df %>% 
-  select("ID", "TRTMT", "AGE", "RACE", "SEX", "BMI", 
-         "KLEVEL", "CREAT", "DIABP", "SYSBP",
-         "PREVMI", "ANGINA", "DIABETES",
+  select("ID", "TRTMT", "AGE", "RACE", "SEX", "EJF_PER", 
+         "BMI", "KLEVEL", "CREAT", "CHFDUR",
+         "NSYM", "DIABP", "SYSBP", "FUNCTCLS",
+         "CHFETIOL", "PREVMI", "ANGINA", "DIABETES",
          "HYPERTEN", "DIGUSE", "DIURETK", "DIURET", 
          "KSUPP", "ACEINHIB", "NITRATES", "HYDRAL", 
          "VASOD", "DIGDOSE", "CVD", "WHF", "DIG", 
@@ -42,11 +48,16 @@ dig.df <- dig.df %>%
          AGE = as.integer(AGE),
          RACE = as.factor(RACE),
          SEX = as.factor(SEX),
+         EJF_PER = as.numeric(EJF_PER),
          BMI = as.numeric(BMI),
          KLEVEL = as.numeric(KLEVEL),
          CREAT = as.numeric(CREAT),
+         CHFDUR = as.numeric(CHFDUR),
+         NSYM = as.factor(NSYM),
          DIABP = as.numeric(DIABP),
          SYSBP = as.numeric(SYSBP),
+         FUNCTCLS = as.factor(FUNCTCLS),
+         CHFETIOL = as.factor(CHFETIOL),
          PREVMI = as.factor(PREVMI),
          ANGINA = as.factor(ANGINA),
          DIABETES = as.factor(DIABETES),
@@ -78,6 +89,9 @@ dig.df <- dig.df %>%
   mutate(TRTMT = factor(TRTMT, levels = c(0,1), labels =c("Placebo", "Treatment")),
          RACE = factor(RACE, levels = c(1,2), labels = c("White", "Other")),
          SEX = factor(SEX, levels = c(1,2), labels = c("Male", "Female")),
+         NSYM = factor(NSYM, levels = c(0:4), labels = c("0", "1", "2", "3", "≥4")),
+         FUNCTCLS = factor(FUNCTCLS, levels = c(1:4), labels = c("Class I", "Class II", "Class III", "Class IV")),
+         CHFETIOL = factor(CHFETIOL, levels = c(1:6), labels = c("Ischemic", "Hypertensive", "Valvular", "Idiopathic", "Alcohol related", "Other")),
          PREVMI = factor(PREVMI, levels = c(0,1), labels = c("No", "Yes")),
          ANGINA = factor(ANGINA, levels = c(0,1), labels = c("No", "Yes")),
          DIABETES = factor(DIABETES, levels = c(0,1), labels = c("No", "Yes")),
@@ -98,6 +112,45 @@ dig.df <- dig.df %>%
          DEATHREASON = factor(DEATHREASON, levels = c(1:6), labels = c("Worsening Heart Failure", "Other Cardiac", "Other Vascular", "Unknown", "Non cardiac, nonvascular cause", "Alive"))) %>% # Death = Yes, Alive = No
   mutate(DEATH_month = round(DEATHDAY/30), CVD_month = round(CVDDAYS/30), 
          WHF_month = round(WHFDAYS/30))
+
+#Labelling Variables
+label(dig.df$ID) <- "Patient ID"
+label(dig.df$TRTMT) <- "Treatment Group"
+label(dig.df$AGE) <- "Age (years)"
+label(dig.df$RACE) <- "Ethnicity"
+label(dig.df$SEX) <- "Sex"
+label(dig.df$EJF_PER) <- "Ejection Fraction (%)"
+label(dig.df$BMI) <- "BMI (kg/m²)"
+label(dig.df$KLEVEL) <- "Serum Potassium Level (mmol/L)"
+label(dig.df$CREAT) <- "Serum Creatinine (mg/dL)"
+label(dig.df$CHFDUR) <- "Duration of Congestive Heart Failure (CHF) (months)"
+label(dig.df$NSYM) <- "Number of Symptoms of CHF"
+label(dig.df$DIABP) <- "Diastolic BP (mmHg)"
+label(dig.df$SYSBP) <- "Systolic BP (mmHg)"
+label(dig.df$FUNCTCLS) <- "NYHA Class"
+label(dig.df$CHFETIOL) <- "Etiology of CHF"
+label(dig.df$PREVMI) <- "Previous Myocardial Infarction"
+label(dig.df$ANGINA) <- "Current Angina"
+label(dig.df$DIABETES) <- "History of Diabetes"
+label(dig.df$HYPERTEN) <- "Hypertension"
+label(dig.df$DIGUSE) <- "Previous Digoxin Use"
+label(dig.df$DIURETK) <- "Potassium Sparing Diuretics"
+label(dig.df$DIURET) <- "Other Diuretics"
+label(dig.df$KSUPP) <- "Potassium Supplements"
+label(dig.df$ACEINHIB) <- "ACE Inhibitors"
+label(dig.df$NITRATES) <- "Nitrates"
+label(dig.df$HYDRAL) <- "Hydralazine"
+label(dig.df$VASOD) <- "Other Vasodilators"
+label(dig.df$DIGDOSE) <- "Dose of Digoxin/Placebo Prescribed"
+label(dig.df$CVD) <- "Cardiovascular Disease"
+label(dig.df$WHF) <- "Worsening Heart Failure"
+label(dig.df$DIG) <- "Digoxin Toxicity"
+label(dig.df$HOSP) <- "Any Hospitalisation"
+label(dig.df$HOSPDAYS) <- "Days randomization to First of Any Hospitalisation"
+label(dig.df$DEATHDAY) <- "Days till last followup or death"
+label(dig.df$CVDDAYS) <- "Days randomization to First CVD Hosp"
+label(dig.df$WHFDAYS) <- "Days randomization to First WHF Hosp"
+label(dig.df$DEATHREASON) <- "Cause of Death"
 
 colour1<- "#A2CD5A"
 colour2<- "#CD661D"
