@@ -1,6 +1,6 @@
 source("global.R")
 source("about.R")
-source("sandbox-demo.R")
+source("demographics.R")
 source("outcomes.R")   
 source("ui_main.R")
 source("server_main.R")
