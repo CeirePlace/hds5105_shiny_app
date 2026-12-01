@@ -310,30 +310,37 @@ demo_table_box <- box(
 patients_view <- tabPanelBody("patients_view",
                               # Dropdown to choose variable to plot
                               fluidRow( 
-                                tabsetPanel(
-                                  id = "patient_tabs",
-                                  selected = "Plot",
-                                  tabPanel( "Plot",
-                                            fluidRow(box(
-                                              background = "light-blue",
-                                              width = 12,
-                                              column(6, 
-                                                     selectInput("plot_var",
-                                                                 "Select a variable",
-                                                                 choices = table_vars)),
-                                              column(6,
-                                                     selectInput("plot", 
-                                                                 "Select a plot",
-                                                                 choices = NULL))
-                                            ),
-                                            box(title = textOutput("plot_title", inline = TRUE),
-                                                status = "primary",
-                                                solidHeader = TRUE,
-                                                collapsible = TRUE,
-                                                width = 12,
-                                                withSpinner(plotlyOutput("finished_plot", height = "50vh"),
-                                                            type=5, color = "#2596be", color.background = "white")))),
-                                  tabPanel("Table", fluidRow((demo_table_box)))))
+                                column(width = 12,
+                                       tabsetPanel(
+                                         id = "patient_tabs",
+                                         selected = "Plot",
+                                         tabPanel( "Plot",
+                                                   fluidRow(box(
+                                                     background = "light-blue",
+                                                     width = 12,
+                                                     column(6, 
+                                                            selectInput("plot_var",
+                                                                        "Select a variable",
+                                                                        choices = table_vars)),
+                                                     column(6,
+                                                            selectInput("plot", 
+                                                                        "Select a plot",
+                                                                        choices = NULL))
+                                                     )
+                                                   ),
+                                                   fluidRow(
+                                                     box(title = textOutput("plot_title", inline = TRUE),
+                                                         status = "primary",
+                                                         solidHeader = TRUE,
+                                                         collapsible = TRUE,
+                                                         width = 12,
+                                                         withSpinner(plotlyOutput("finished_plot", height = "50vh"),
+                                                                     type=5, color = "#2596be", color.background = "white")))),
+                                         tabPanel("Table", 
+                                                  fluidRow((demo_table_box)))
+                                         )
+                                       )
+                                )
 )
 
 # SERVER -------------------------------------------------------------------------
