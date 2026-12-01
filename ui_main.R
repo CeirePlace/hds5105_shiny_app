@@ -60,8 +60,7 @@ ui <- dashboardPage(
     div(id = "filters",
         sidebarMenu(demographics_menu,
                     medical_hx_menu,
-                    medication_menu,
-                    mortality_menu)
+                    medication_menu)
         ),
     # Centers the reset button in the sidebar
     div(style = "display: flex; justify-content: center;",
