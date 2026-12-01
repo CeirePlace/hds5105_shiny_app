@@ -313,7 +313,7 @@ patients_view <- tabPanelBody("patients_view",
                                   id = "event_tabs",
                                   selected = "Plot",
                                   tabPanel( "Plot",
-                                    box(
+                                    fluidRow(box(
                                       background = "olive",
                                       width = 12,
                                       column(6, 
@@ -331,10 +331,9 @@ patients_view <- tabPanelBody("patients_view",
                                         collapsible = TRUE,
                                         width = 12,
                                         withSpinner(plotlyOutput("finished_plot", height = "50vh"),
-                                                    type=5, color = "#2596be", color.background = "white"))),
-                                  tabPanel("Table", withSpinner(demo_table_box,
-                                                                type=5, color = "#2596be", color.background = "white"))))
-)
+                                                    type=5, color = "#2596be", color.background = "white")))),
+                                  tabPanel("Table", fluidRow((demo_table_box)))))
+                              )
 
 # SERVER -------------------------------------------------------------------------
 demographics_server <- function(input, output, session, data) {
