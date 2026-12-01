@@ -302,7 +302,8 @@ demo_table_box <- box(
     ),
     width = "100%"
   ),
-  gt_output("table1_out")
+  withSpinner(gt_output("table1_out"),
+              type=5, color = "#2596be", color.background = "white")
 )
 
 # Patients panel body
@@ -314,7 +315,7 @@ patients_view <- tabPanelBody("patients_view",
                                   selected = "Plot",
                                   tabPanel( "Plot",
                                     fluidRow(box(
-                                      background = "olive",
+                                      background = "light-blue",
                                       width = 12,
                                       column(6, 
                                              selectInput("plot_var",
