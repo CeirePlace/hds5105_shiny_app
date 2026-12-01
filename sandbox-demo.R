@@ -226,15 +226,6 @@ medication_menu <- menuItem("Medication",
                                         ticks = FALSE)
 )
 
-## Mortality Menu -----------------------------------------------------
-mortality_menu <- menuItem("Cause of Death", 
-                           icon = icon("heart-crack", lib = "font-awesome"),
-                           checkboxGroupInput("deathreasonInput",
-                                              label = "Cause of Death",
-                                              choices = levels(dig.df$DEATHREASON),
-                                              selected = levels(dig.df$DEATHREASON),
-                                              inline = FALSE)
-)
 ## Patients Window ------------------------------------------------------
 # Variables labels for dropdown menus
 table_vars <- list("Demographics" = list("Age (years)" = "AGE", 
@@ -395,7 +386,69 @@ demographics_server <- function(input, output, session, data) {
       labs(x = var_label, y = "Number of Participants", fill = "Treatment Arm") +
       theme_bw()
     
-
+    ### Boxplot ---------------
+    # Filter data so at least 2 patients present in a treatment arm
+    plot_dist_data <- plot_data %>%
+      group_by(TRTMT) %>%
+      filter(n() >= 2) %>%
+      ungroup()
+    
+    plot_box <- ggplot(plot_dist_data, 
+                       aes(x = TRTMT,
+                           y = .data[[var]],
+                           fill = TRTMT)) +
+      geom_boxplot(alpha = 0.5) +
+      scale_fill_manual(values = c("Placebo" = colour1,
+                                   "Treatment" = colour2)) +
+      labs(x = "Treatment Group", y = var_label) +
+      theme_bw()
+    
+    ### Density plot -------------
+    plot_density <- ggplot(plot_data, 
+                           aes(x = .data[[var]],
+                               fill = TRTMT)) +
+      geom_density(alpha = 0.5) +
+      scale_fill_manual(values = c("Placebo" = colour1,
+                                   "Treatment" = colour2)) +
+      labs(x = var_label, fill = "Treatment Group") +
+      theme_bw()
+    
+    ### Violin plot --------------
+    plot_violin <- ggplot(plot_dist_data, 
+                          aes(x = TRTMT, 
+                              y = .data[[var]], 
+                              fill = TRTMT)) +
+      geom_violin(alpha = 0.5) +
+      geom_boxplot(width = 0.2, colour = colour3) +
+      scale_fill_manual(values = c("Placebo" = colour1,
+                                   "Treatment" = colour2)) +
+      labs(x = "Treatment Group", y = var_label) +
+      theme_bw() 
+    
+    ### Bar chart with counts --------------
+    # Generating counts for SEX barchart
+    plot_counts <- plot_data %>%
+      count(.data[[var]], TRTMT) %>%
+      # Formatting hover text for plot
+      mutate(hover_text = sprintf("%s: %s<br>Treatment: %s<br>Participants: %d", 
+                                  var_label, 
+                                  .data[[var]], 
+                                  TRTMT, 
+                                  n))
+    #Barchart plot
+    plot_bar <- ggplot(plot_counts, 
+                       aes(x = .data[[var]], 
+                           y = n, 
+                           fill = TRTMT, 
+                           text = hover_text)) +
+      geom_col(position = "dodge") +
+      scale_fill_manual(values = c("Placebo" = colour1,
+                                   "Treatment" = colour2)) +
+      labs(x = var_label, y = "Number of Participants", fill = "Treatment Arm") +
+      theme_bw()
+    
+    ### Bar chart with percentages --------------
+    
     
     })
   
