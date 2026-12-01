@@ -10,6 +10,7 @@ if (!require("shinyWidgets")) install.packages("shinyWidgets")
 if (!require("forcats")) install.packages("forcats")
 if (!require("shinyjs")) install.packages("shinyjs")
 if (!require("gtsummary")) install.packages("gtsummary")
+if(!require("table1")) install.packages("table1")
 
 # Load packages
 library(shiny)
@@ -24,6 +25,7 @@ library(forcats)
 library(shinyjs)
 library(gtsummary)
 library(gt)
+library(table1)
 
 # Data 
 dig.df <-read.csv("data/DIG.csv")
