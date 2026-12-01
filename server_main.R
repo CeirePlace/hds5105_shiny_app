@@ -32,6 +32,8 @@ server <- function(input, output, session) {
         DIGDOSE >= input$digdoseInput[1],
         DIGDOSE <= input$digdoseInput[2]
       ) %>%
+      # Filtering Serum potassium to remove outlier
+      filter(KLEVEL < 400) %>%
       # Drop arm with no patients
       mutate(TRTMT = droplevels(TRTMT)) 
     # Generate message if the sidebar filters leave no patients, otherwise return the filtered data
