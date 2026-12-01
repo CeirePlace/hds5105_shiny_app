@@ -14,10 +14,15 @@ outcome_view <- tabPanelBody("outcome_view",
                                         width = "100%")),
                      column(width=6,
                             # select treatment arm between treatment and placebo (using check-box)
-                            checkboxGroupInput("select_group", "Select Treatment Arm",
-                                               choices = c("Placebo", "Treatment"),
-                                               selected = c("Placebo", "Treatment"),
-                                               inline = TRUE))
+                            prettyCheckboxGroup("select_group", 
+                                                label = "Treatment group:",
+                                                choices = c("Placebo", "Treatment"),
+                                                selected = c("Placebo", "Treatment"),
+                                                inline = TRUE,
+                                                status = "primary",
+                                                shape = "curve",
+                                                animation = "jelly",
+                                                icon = icon("check")))
                    )
                  ),
                  
@@ -32,6 +37,17 @@ outcome_view <- tabPanelBody("outcome_view",
 
 # SERVER -----------------------------------------------------------------------
 outcomes_server <- function(input, output, session, data) {
+  
+  observeEvent(input$select_group, {
+    if(length(input$select_group) == 0) {
+      updatePrettyCheckboxGroup(
+        session = session,
+        inputId = "select_group",
+        selected = c("Placebo", "Treatment")
+      )
+    }
+  }, ignoreNULL = FALSE, ignoreInit = TRUE)
+  
   # Survival model (patients at risk and deaths each month)
   surv_df <- reactive({
     df <- data()
@@ -205,8 +221,8 @@ outcomes_server <- function(input, output, session, data) {
     
     p1 <- ggplot(plot_data, aes(x=Time_months, y=Monthly_risk, colour = Group)) + 
       geom_line() + geom_point(aes(text = hover)) +
-      labs(x = "Time (months)", y = "Monthly risk", colour = "Group") +
-      scale_colour_manual(values = c("Placebo" = "darkgrey", "Treatment" = line_colour)) +
+      labs(x = "Time (months)", y = "Monthly risk", color = "Group") +
+      scale_colour_manual(values = c("Placebo" = colour1, "Treatment" = line_colour)) +
       theme_bw()
     ggplotly(p1, tooltip = "text") %>%
       layout(legend = list(orientation = "h", x=0, y=1.1, 
@@ -237,8 +253,8 @@ outcomes_server <- function(input, output, session, data) {
       collapsible = TRUE,
       width = NULL,
       tabsetPanel(
-        id = "event_tabs",
-        selected = isolate(input$event_tabs),
+        id = "km_tabs",
+        selected = isolate(input$km_tabs),
         tabPanel("Plot",
                  # include spinner + change height when bigger screen is used
                  withSpinner(plotOutput("plot_KMcurves", height = "50vh"),
@@ -280,7 +296,7 @@ outcomes_server <- function(input, output, session, data) {
                      data = km.df()$data,
                      xlab = "Months since randomisation",
                      ylab = y_label,
-                     palette = unname(c("Placebo" = "darkgrey", "Treatment" = line_colour)[input$select_group]),
+                     palette = unname(c("Placebo" = colour1, "Treatment" = line_colour)[input$select_group]),
                      pval = length(input$select_group) == 2,
                      risk.table = TRUE,
                      break.x.by = 5,
