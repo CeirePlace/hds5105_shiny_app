@@ -30,6 +30,10 @@ Interactive Shiny dashboard exploring patient characteristics and outcomes from 
 - Data comes from `data\DIG.csv` and is available in data folder
 - In order to create an anonymous dataset that protects patient confidentiality, most variables have been permuted over the set of patients within treatment group.
 
+## Reference
+
+Digitalis Investigation Group, (1997). The effect of digoxin on mortality and morbidity in patients with heart failure. *New England Journal of Medicine, 336(8),* pp.525-533.
+
 ## Authors 
 - Sara Bartolo 
 - Ceire Burke
