@@ -286,7 +286,7 @@ demo_table_box <- box(
   status = "primary",
   solidHeader = TRUE,
   collapsible = TRUE,
-  width = 6,
+  width = 12,
   pickerInput(
     inputId  = "table_vars",
     label    = "Select variables",
@@ -311,8 +311,8 @@ patients_view <- tabPanelBody("patients_view",
                               fluidRow( 
                                 tabsetPanel(
                                   id = "event_tabs",
-                                  selected = isolate(input$event_tabs),
-                                  tabPanel( "Plot"
+                                  selected = "Plot",
+                                  tabPanel( "Plot",
                                     box(
                                       background = "olive",
                                       width = 12,
