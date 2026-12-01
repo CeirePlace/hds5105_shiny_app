@@ -352,7 +352,52 @@ demographics_server <- function(input, output, session, data) {
     updateSelectInput(session, "plot",
                        choices = plot_choices())
   })
+  
+  ## Plot Title ------------------------------------------------------------------
+  # Generate title based on variable and plot type selected
+  output$plot_title <- renderText({
+    # Wait until a variable and plot type have been selected
+    req(input$plot_var, input$plot)
+    # Read the column label
+    var_label <- label(data()[[input$plot_var]])
+    # Flatten plot_options list
+    all_plots <- c(plot_options$continuous, plot_options$categorical)
+    # Get plot label from selected plot 
+    plot_label <- names(all_plots)[all_plots == input$plot]
+    # Create title
+    paste(var_label, plot_label, "by Treatment Group")
+  })
  
+  ## Interactive Plot ------------------------------------------------------------
+  
+  output$plot <- renderPlotly({
+    # Wait until variable and plot type have been selected
+    req(input$plot_var, input$plot)
+    # Selected column/variable and its label
+    var <- input$plot_var
+    var_label <- label(data()[[var]])
+    # Drop rows with missing values
+    plot_data <- data() %>%
+      filter(!is.na(.data[[var]]))
+    # Generate message if sidebar filters leave no patients
+    validate(need(nrow(plot_data) > 0, "No patients match the current filters."))
+    
+    ### Histogram --------------
+    #Histogram plot split by treatment arm
+    plot_hist <- ggplot(plot_data, aes(x = .data[[var]], fill = TRTMT)) +
+      geom_histogram(position = "identity", 
+                     alpha = 0.5,
+                     bins = 50) +
+      scale_x_continuous(n.breaks = 12) +
+      scale_y_continuous(n.breaks = 5) +
+      scale_fill_manual(values = c("Placebo" = colour1,
+                                   "Treatment" = colour2)) +
+      labs(x = var_label, y = "Number of Participants", fill = "Treatment Arm") +
+      theme_bw()
+    
+
+    
+    })
   
   ## Table -----------------------------------------------------------------------
   # Table to compare treatment arms for each variable selected in dropdown
