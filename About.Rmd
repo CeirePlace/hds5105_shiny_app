@@ -15,3 +15,19 @@ hospitalization due to other cardiovascular causes and hospitalization due to no
 causes.
 
 In order to create an anonymous dataset that protects patient confidentiality, most variables have been permuted over the set of patients within treatment group. Therefore, it would be inappropriate to use this dataset for other research or publication purposes. 
+
+#### Updated:
+This app lets you explore data from the Digitalis Investigation Group (DIG) trial. You can look at who took part and compare deaths and hospitalisations between patients given digoxin and those given placebo.
+
+The DIG trial was a randomised, double-blind controlled trial of patients with heart failure, run across more than 300 centres in the US and Canada, published in 1997. The purpose of the trial was to examine the safety and efficacy of Digoxin in treating patients with congestive heart failure in sinus rhythm. Digoxin had been used to treat heart failure for a long time, but earlier trials were small and mostly looked at symptoms and quality of life, and did not address the effect of treatment on cardiovascular outcomes, such as deaths and hospitalisations. 
+
+Patients had heart failure and an ejection fraction of 45% or less and were randomised to receive either a placebo or digoxin. The trial found that digoxin did not reduce deaths, but reduced hospitalisations, both overall and for worsening heart failure.
+
+#### **Data:** 
+To protect patient confidentiality, most variables have been permuted over the set of patients within each treatment arm. So the results won't exactly match those of the published paper and shouldn't be used for research or publication purposes. 
+
+#### **App Features:**
+
+- **Patients:** Compare the two treatment arms on demographics, medical history, and medications. The plot tab shows one variable at a time, and you can choose the plot type using the drop-down menu. The table tab gives a summary of the variables you pick, with a p-value for each.
+- **Outcomes:** Choose death, cardiovascular disease (CVD) hospitalisation or worsening heart failure (WHF) hospitalisation from the drop-down menu. The plot tabs show monthly risk of each event and time to event for each treatment arm, and the table tabs compare digoxin and placebo using summary statistics.
+- **Sidebar filters**: Choose which patients are included and every plot, table, and summary box will update accordingly.
