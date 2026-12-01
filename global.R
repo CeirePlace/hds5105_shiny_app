@@ -9,7 +9,6 @@ if (!require("survminer")) install.packages("survminer")
 if (!require("shinyWidgets")) install.packages("shinyWidgets")
 if (!require("forcats")) install.packages("forcats")
 if (!require("shinyjs")) install.packages("shinyjs")
-if (!require("table1")) install.packages("table1")
 if (!require("gtsummary")) install.packages("gtsummary")
 
 # Load packages
@@ -23,7 +22,6 @@ library(survminer)
 library(shinyWidgets)
 library(forcats)
 library(shinyjs)
-library(table1)
 library(gtsummary)
 library(gt)
 
