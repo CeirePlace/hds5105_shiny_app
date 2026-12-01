@@ -309,27 +309,32 @@ demo_table_box <- box(
 patients_view <- tabPanelBody("patients_view",
                               # Dropdown to choose variable to plot
                               fluidRow( 
-                                box(
-                                  background = "olive",
-                                  width = 12,
-                                  column(6, 
-                                         selectInput("plot_var",
-                                                     "Select a variable",
-                                                     choices = table_vars)),
-                                  column(6,
-                                         selectInput("plot", 
-                                                     "Select a plot",
-                                                     choices = NULL))
-                                )
-                                ),
-                                box(title = textOutput("plot_title", inline = TRUE),
-                                    status = "primary",
-                                    solidHeader = TRUE,
-                                    collapsible = TRUE,
-                                    width = 12,
-                                    plotlyOutput("finished_plot", height = "50vh")),
-                              demo_table_box
-                              )
+                                tabsetPanel(
+                                  id = "event_tabs",
+                                  selected = isolate(input$event_tabs),
+                                  tabPanel( "Plot"
+                                    box(
+                                      background = "olive",
+                                      width = 12,
+                                      column(6, 
+                                             selectInput("plot_var",
+                                                         "Select a variable",
+                                                         choices = table_vars)),
+                                      column(6,
+                                             selectInput("plot", 
+                                                         "Select a plot",
+                                                         choices = NULL))
+                                      ),
+                                    box(title = textOutput("plot_title", inline = TRUE),
+                                        status = "primary",
+                                        solidHeader = TRUE,
+                                        collapsible = TRUE,
+                                        width = 12,
+                                        withSpinner(plotlyOutput("finished_plot", height = "50vh"),
+                                                    type=5, color = "#2596be", color.background = "white"))),
+                                  tabPanel("Table", withSpinner(demo_table_box,
+                                                                type=5, color = "#2596be", color.background = "white"))))
+)
 
 # SERVER -------------------------------------------------------------------------
 demographics_server <- function(input, output, session, data) {
