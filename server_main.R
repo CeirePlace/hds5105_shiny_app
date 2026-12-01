@@ -38,12 +38,10 @@ server <- function(input, output, session) {
     validate(need(nrow(df) > 0, "No patients match the current filters."))
     df
   })
-  ## Checking NA's in original dataset--------------------------------------------------
+  
+  # Checking NA's in original dataset
   dig.df %>%
     summarise(across(everything(), ~ sum(is.na(.x))))
-
- nrow(dig.df)  
- nrow(df)
   
   # Switch to ABOUT view page when about button is clicked
   observeEvent(input$about, {
