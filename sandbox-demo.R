@@ -276,8 +276,8 @@ plot_options <- list(
                   "Boxplot" = "box",
                   "Density" = "density",
                   "Violin" = "violin"),
-  categorical = c("Bar chart" = "bar",
-                  "Pie chart" = "pie")
+  categorical = c("Bar chart (counts)" = "bar",
+                  "Bar chart (%)" = "pct")
 )
 
 #Table box formatting
@@ -448,8 +448,52 @@ demographics_server <- function(input, output, session, data) {
       theme_bw()
     
     ### Bar chart with percentages --------------
+    #Generating treatment arm percentages for SEX barchart
+    plot_trtmt_arm_pct <- plot_data %>%
+      # Create category column for variable chosen
+      mutate(category = .data[[var]]) %>%
+      # Generate counts for treatment and the category
+      count(TRTMT, category) %>%
+      # Group by treatment arm
+      group_by(TRTMT) %>%
+      # Create column with percentages
+      mutate(pct = n / sum(n) * 100,
+             # Formatting hover text for plot
+             hover_text = sprintf("%s: %s<br>Treatment: %s<br>%.2f%% of arm (n = %d)",
+                                  var_label, category, TRTMT, pct, n)) %>%
+      ungroup()
     
+    plot_bar_pct <- ggplot(plot_trtmt_arm_pct, 
+                           aes(x = category, 
+                               y = pct, fill = TRTMT, 
+                               text = hover_text)) +
+      geom_col(position = "dodge") +
+      scale_fill_manual(values = c("Placebo" = colour1,
+                                   "Treatment" = colour2)) +
+      labs(x = var_label, y = "% of Treatment Group", fill = "Treatment Arm") +
+      theme_bw()
     
+    if(input$plot == "hist"){
+      ggplotly(plot_hist)
+    } else if(input$plot == "box"){
+      # Generate message if the sidebar filters leave less than 2 patients/arm
+      validate(need(nrow(plot_dist_data) > 0,
+                    "At least 2 patients per treatment arm are needed to draw this plot."))
+      ggplotly(plot_box)
+    } else if(input$plot == "density"){
+      ggplotly(plot_density)
+    } else if(input$plot == "violin"){
+      # Generate message if the sidebar filters leave less than 2 patients/arm
+      validate(need(nrow(plot_dist_data) > 0,
+                    "At least 2 patients per treatment arm are needed to draw this plot."))
+      ggplotly(plot_violin)
+    } else if(input$plot == "bar"){
+      ggplotly(plot_bar, tooltip = "text")
+    } else if(input$plot == "pct"){
+      ggplotly(plot_bar_pct, tooltip = "text")
+    } else{
+      "Please select a plot from the dropdown"
+    }
     })
   
   ## Table -----------------------------------------------------------------------
