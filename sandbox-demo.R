@@ -308,19 +308,26 @@ demo_table_box <- box(
 # Patients panel body
 patients_view <- tabPanelBody("patients_view",
                               # Dropdown to choose variable to plot
-                              wellPanel(
-                                fluidRow(
+                              fluidRow( 
+                                box(
+                                  background = "olive",
+                                  width = 12,
                                   column(6, 
                                          selectInput("plot_var",
                                                      "Select a variable",
-                                                     choices = vars)),
+                                                     choices = table_vars)),
                                   column(6,
                                          selectInput("plot", 
                                                      "Select a plot",
                                                      choices = NULL))
                                 )
-                              ),
-                              plotOutput("plot"),
+                                ),
+                                box(title = textOutput("plot_title", inline = TRUE),
+                                    status = "primary",
+                                    solidHeader = TRUE,
+                                    collapsible = TRUE,
+                                    width = 12,
+                                    plotlyOutput("finished_plot", height = "50vh")),
                               demo_table_box
                               )
 
@@ -361,7 +368,7 @@ demographics_server <- function(input, output, session, data) {
  
   ## Interactive Plot ------------------------------------------------------------
   
-  output$plot <- renderPlotly({
+  output$finished_plot <- renderPlotly({
     # Wait until variable and plot type have been selected
     req(input$plot_var, input$plot)
     # Selected column/variable and its label
@@ -448,7 +455,7 @@ demographics_server <- function(input, output, session, data) {
       theme_bw()
     
     ### Bar chart with percentages --------------
-    #Generating treatment arm percentages for SEX barchart
+    #Generating treatment arm percentages for percentage barcharts
     plot_trtmt_arm_pct <- plot_data %>%
       # Create category column for variable chosen
       mutate(category = .data[[var]]) %>%
@@ -491,8 +498,6 @@ demographics_server <- function(input, output, session, data) {
       ggplotly(plot_bar, tooltip = "text")
     } else if(input$plot == "pct"){
       ggplotly(plot_bar_pct, tooltip = "text")
-    } else{
-      "Please select a plot from the dropdown"
     }
     })
   
