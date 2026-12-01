@@ -208,15 +208,6 @@ medication_menu <- menuItem("Medication",
                                         sep = "")
 )
 
-##MORTALITY MENU -----------------------------------------------------
-mortality_menu <- menuItem("Cause of Death", 
-                            icon = icon("heart-crack", lib = "font-awesome"),
-                            checkboxGroupInput("deathreasonInput",
-                                               label = "Cause of Death",
-                                               choices = levels(dig.df$DEATHREASON),
-                                               selected = levels(dig.df$DEATHREASON),
-                                               inline = FALSE)
-)
 #Variable labels for interactive dropdown plots
 demographic_choices <- c("Age" = "AGE",
                          "Sex" = "SEX",
