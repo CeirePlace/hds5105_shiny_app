@@ -81,7 +81,10 @@ dig.df <- dig.df %>%
          CVDDAYS = as.integer(CVDDAYS),
          WHFDAYS = as.integer(WHFDAYS),
          REASON = as.factor(REASON)) %>%
-  mutate(DEATHREASON = fct_na_value_to_level(REASON, level = "6"))
+  mutate(DEATHREASON = fct_na_value_to_level(REASON, level = "6")) %>%
+  mutate(across(all_of(c("FUNCTCLS", "CHFETIOL", "PREVMI", "ANGINA", 
+                         "HYPERTEN", "DIURET", "KSUPP", "VASOD")),
+                ~ fct_na_value_to_level(as.factor(.x), level = "NA")))
 
 # Label the factor variables in the data according to the code book
 # and add months from randomisation to death or last follow-up
@@ -90,20 +93,20 @@ dig.df <- dig.df %>%
          RACE = factor(RACE, levels = c(1,2), labels = c("White", "Other")),
          SEX = factor(SEX, levels = c(1,2), labels = c("Male", "Female")),
          NSYM = factor(NSYM, levels = c(0:4), labels = c("0", "1", "2", "3", "≥4")),
-         FUNCTCLS = factor(FUNCTCLS, levels = c(1:4), labels = c("Class I", "Class II", "Class III", "Class IV")),
-         CHFETIOL = factor(CHFETIOL, levels = c(1:6), labels = c("Ischemic", "Hypertensive", "Valvular", "Idiopathic", "Alcohol related", "Other")),
-         PREVMI = factor(PREVMI, levels = c(0,1), labels = c("No", "Yes")),
-         ANGINA = factor(ANGINA, levels = c(0,1), labels = c("No", "Yes")),
+         FUNCTCLS = factor(FUNCTCLS, levels = c(1:4, "NA"), labels = c("Class I", "Class II", "Class III", "Class IV", "NA")),
+         CHFETIOL = factor(CHFETIOL, levels = c(1:6, "NA"), labels = c("Ischemic", "Hypertensive", "Valvular", "Idiopathic", "Alcohol related", "Other", "NA")),
+         PREVMI = factor(PREVMI, levels = c(0,1, "NA"), labels = c("No", "Yes", "NA")),
+         ANGINA = factor(ANGINA, levels = c(0,1, "NA"), labels = c("No", "Yes", "NA")),
          DIABETES = factor(DIABETES, levels = c(0,1), labels = c("No", "Yes")),
-         HYPERTEN = factor(HYPERTEN, levels = c(0,1), labels = c("No", "Yes")),
+         HYPERTEN = factor(HYPERTEN, levels = c(0,1,"NA"), labels = c("No", "Yes", "NA")),
          DIGUSE = factor(DIGUSE, levels = c(0,1), labels = c("No", "Yes")),
          DIURETK = factor(DIURETK, levels = c(0,1), labels = c("No", "Yes")),
-         DIURET = factor(DIURET, levels = c(0,1), labels = c("No", "Yes")),
-         KSUPP = factor(KSUPP, levels = c(0,1), labels = c("No", "Yes")),
+         DIURET = factor(DIURET, levels = c(0,1, "NA"), labels = c("No", "Yes", "NA")),
+         KSUPP = factor(KSUPP, levels = c(0,1, "NA"), labels = c("No", "Yes", "NA")),
          ACEINHIB = factor(ACEINHIB, levels = c(0,1), labels = c("No", "Yes")),
          NITRATES = factor(NITRATES, levels = c(0,1), labels = c("No", "Yes")),
          HYDRAL = factor(HYDRAL, levels = c(0,1), labels = c("No", "Yes")),
-         VASOD = factor(VASOD, levels = c(0,1), labels = c("No", "Yes")),
+         VASOD = factor(VASOD, levels = c(0,1, "NA"), labels = c("No", "Yes", "NA")),
          CVD = factor(CVD, levels = c(0,1), labels = c("No", "Yes")),
          WHF = factor(WHF, levels = c(0,1), labels = c("No", "Yes")),
          DIG = factor(DIG, levels = c(0,1), labels = c("No", "Yes")),
