@@ -310,30 +310,37 @@ demo_table_box <- box(
 patients_view <- tabPanelBody("patients_view",
                               # Dropdown to choose variable to plot
                               fluidRow( 
-                                tabsetPanel(
-                                  id = "event_tabs",
-                                  selected = "Plot",
-                                  tabPanel( "Plot",
-                                            fluidRow(box(
-                                              background = "light-blue",
-                                              width = 12,
-                                              column(6, 
-                                                     selectInput("plot_var",
-                                                                 "Select a variable",
-                                                                 choices = table_vars)),
-                                              column(6,
-                                                     selectInput("plot", 
-                                                                 "Select a plot",
-                                                                 choices = NULL))
-                                            ),
-                                            box(title = textOutput("plot_title", inline = TRUE),
-                                                status = "primary",
-                                                solidHeader = TRUE,
-                                                collapsible = TRUE,
-                                                width = 12,
-                                                withSpinner(plotlyOutput("finished_plot", height = "50vh"),
-                                                            type=5, color = "#2596be", color.background = "white")))),
-                                  tabPanel("Table", fluidRow((demo_table_box)))))
+                                column(width = 12,
+                                       tabsetPanel(
+                                         id = "patient_tabs",
+                                         selected = "Plot",
+                                         tabPanel( "Plot",
+                                                   fluidRow(box(
+                                                     background = "light-blue",
+                                                     width = 12,
+                                                     column(6, 
+                                                            selectInput("plot_var",
+                                                                        "Select a variable",
+                                                                        choices = table_vars)),
+                                                     column(6,
+                                                            selectInput("plot", 
+                                                                        "Select a plot",
+                                                                        choices = NULL))
+                                                     )
+                                                   ),
+                                                   fluidRow(
+                                                     box(title = textOutput("plot_title", inline = TRUE),
+                                                         status = "primary",
+                                                         solidHeader = TRUE,
+                                                         collapsible = TRUE,
+                                                         width = 12,
+                                                         withSpinner(plotlyOutput("finished_plot", height = "50vh"),
+                                                                     type=5, color = "#2596be", color.background = "white")))),
+                                         tabPanel("Table", 
+                                                  fluidRow((demo_table_box)))
+                                         )
+                                       )
+                                )
 )
 
 # SERVER -------------------------------------------------------------------------
@@ -380,7 +387,12 @@ demographics_server <- function(input, output, session, data) {
     var <- input$plot_var
     var_label <- label(data()[[var]])
     # Drop rows with missing values
-    plot_data <- data() %>%
+    if(input$plot_var == "KLEVEL"){
+      plot_data <- data() %>%
+        filter(!is.na(.data[[var]])) %>%
+        filter(KLEVEL < 400)
+    } else
+      plot_data <- data() %>%
       filter(!is.na(.data[[var]]))
     # Generate message if sidebar filters leave no patients
     validate(need(nrow(plot_data) > 0, "No patients match the current filters."))
@@ -484,6 +496,7 @@ demographics_server <- function(input, output, session, data) {
                                    "Treatment" = colour2)) +
       labs(x = var_label, y = "% of Treatment Group", fill = "Treatment Arm") +
       theme_bw()
+    
     
     if(input$plot == "hist"){
       ggplotly(plot_hist)
