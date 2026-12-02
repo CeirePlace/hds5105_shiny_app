@@ -60,6 +60,9 @@ server <- function(input, output, session) {
     updateTabsetPanel(session, "view", selected = "outcome_view")
   })
   
+  # Activating help icons
+  observe_helpers()
+  
   # Function to use on CheckboxGroupInput to reselect a selection when all unticked
   require_one <- function(inputid, re_selections) {
     observeEvent(input[[inputid]], {
