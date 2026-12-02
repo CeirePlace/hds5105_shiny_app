@@ -1,6 +1,15 @@
-# UI ---------------------------------------------------------------        
+# UI --------------------------------------------------------------- 
+# Sidebar checkbox to select NA values
+# When selected the sliders that contain NA values will be hidden
+na_checkbox <- prettyCheckbox("na", 
+               label = "Include missing values", 
+               value = FALSE,
+               status = "success",
+               shape = "curve",
+               animation = "jelly",
+               icon = icon("check"))
 ##Demographics Menu-------------------------------------------------
-#Sidebar menu item containing interactive demographic filters
+# Sidebar menu item containing interactive demographic filters
 demographics_menu <- menuItem("Demographics",
                               icon = icon("circle-info"),
                               # Sex checkboxes
@@ -53,7 +62,9 @@ demographics_menu <- menuItem("Demographics",
                                 icon = icon("check")
                               ),
                               # Slider for BMI
-                              sliderInput(
+                              conditionalPanel(
+                                condition = "input.na == false",
+                                sliderInput(
                                 "bmiInput",
                                 label = "Body Mass Index (BMI)",
                                 value = c(min(dig.df$BMI, na.rm = TRUE), max(dig.df$BMI, na.rm = TRUE)),
@@ -62,8 +73,10 @@ demographics_menu <- menuItem("Demographics",
                                 step = 1,
                                 sep = "",
                                 ticks = FALSE
-                              ),
+                              )),
                               # Slider for SYSBP
+                              conditionalPanel(
+                                condition = "input.na == false",
                               sliderInput(
                                 "sysBPInput",
                                 label = "Systolic Blood Pressure (SBP)",
@@ -73,8 +86,10 @@ demographics_menu <- menuItem("Demographics",
                                 step = 1,
                                 sep = "",
                                 ticks = FALSE
-                              ),
+                              )),
                               # Slider for DIABP
+                              conditionalPanel(
+                                condition = "input.na == false",
                               sliderInput(
                                 "diaBPInput",
                                 label = "Diastolic Blood Pressure (DBP)",
@@ -84,7 +99,7 @@ demographics_menu <- menuItem("Demographics",
                                 step = 1,
                                 sep = "",
                                 ticks = FALSE
-                              )
+                              ))
 )
 
 ## Medical History Menu --------------------------------------------------
@@ -216,6 +231,8 @@ medication_menu <- menuItem("Medication",
                                                 animation = "jelly",
                                                 icon = icon("check")),
                             # Digoxin dose slider
+                            conditionalPanel(
+                              condition = "input.na == false",
                             sliderInput("digdoseInput",
                                         label = "Dose of Digoxin Prescribed (mg/day)",
                                         value = c(min(dig.df$DIGDOSE, na.rm = TRUE), max(dig.df$DIGDOSE, na.rm = TRUE)),
@@ -223,7 +240,7 @@ medication_menu <- menuItem("Medication",
                                         max = max(dig.df$DIGDOSE, na.rm = TRUE),
                                         step = 0.005,
                                         sep = "",
-                                        ticks = FALSE)
+                                        ticks = FALSE))
 )
 
 ## Patients Window ------------------------------------------------------
@@ -450,7 +467,7 @@ demographics_server <- function(input, output, session, data) {
       theme_bw() 
     
     ### Bar chart with counts --------------
-    # Generating counts for SEX barchart
+    # Generating counts for barcharts
     plot_counts <- plot_data %>%
       count(.data[[var]], TRTMT) %>%
       # Formatting hover text for plot
@@ -459,7 +476,7 @@ demographics_server <- function(input, output, session, data) {
                                   .data[[var]], 
                                   TRTMT, 
                                   n))
-    #Barchart plot
+    ### Barchart plot ----------------
     plot_bar <- ggplot(plot_counts, 
                        aes(x = .data[[var]], 
                            y = n, 
