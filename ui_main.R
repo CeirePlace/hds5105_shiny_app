@@ -58,7 +58,8 @@ ui <- dashboardPage(
   dashboardSidebar(
     # Wrapper div so the filter menus can be targeted for resetting
     div(id = "filters",
-        sidebarMenu(demographics_menu,
+        sidebarMenu(na_checkbox,
+                    demographics_menu,
                     medical_hx_menu,
                     medication_menu)
         ),
