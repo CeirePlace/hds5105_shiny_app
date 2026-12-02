@@ -1,7 +1,7 @@
 
 # ABOUT ------------------------------------------------------------------------
 about_view <- tabPanelBody("about_view",
-                           # ADD about section
+                           # About section box
                            box(title = "About the Digitalis Investigation Group Dataset", 
                                status = "primary", 
                                solidHeader = TRUE,
