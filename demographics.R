@@ -1,13 +1,23 @@
 # UI --------------------------------------------------------------- 
 # Sidebar checkbox to select NA values
 # When selected the sliders that contain NA values will be hidden
-na_checkbox <- prettyCheckbox("na", 
+# Question mark help icon added to give information on the checkbox
+na_checkbox <- helper(prettyCheckbox("na", 
                label = "Include missing values", 
                value = FALSE,
                status = "success",
                shape = "curve",
                animation = "jelly",
-               icon = icon("check"))
+               icon = icon("check")),
+               type = "inline",
+               icon    = "question",
+               colour  = "white",
+               title   = "Include missing values",
+               content = c(
+                 "BMI, blood pressure, and digoxin dose sliders can only filter patients who have a recorded value, so anyone with missing data is normally excluded.",
+                 "Tick this box to add those patients back into the dataset. The sliders for these variables are hidden while the box is ticked.",
+                 "Untick it to bring the sliders back and return to filtering by range."
+               ))
 ##Demographics Menu-------------------------------------------------
 # Sidebar menu item containing interactive demographic filters
 demographics_menu <- menuItem("Demographics",
