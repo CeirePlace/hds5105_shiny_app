@@ -4,19 +4,21 @@
 server <- function(input, output, session) {
   # Filter dataset
   data <- reactive({
-    df <- dig.df %>%
+    first_filter <- if (!input$na) {
+      dig.df %>%
+        filter(between(BMI, input$bmiInput[[1]], input$bmiInput[[2]]),
+               between(SYSBP, input$sysBPInput[[1]], input$sysBPInput[[2]]),
+               between(DIABP, input$diaBPInput[[1]], input$diaBPInput[[2]]),
+               between(DIGDOSE, input$digdoseInput[[1]], input$digdoseInput[[2]]))
+    } else {
+        dig.df }
+    df <- first_filter %>%
       filter(
         SEX %in% input$sexInput,
         TRTMT %in% input$TrtmtArmInput,
         RACE %in% input$EthnicityInput,
         AGE >= input$ageInput[1],
         AGE <= input$ageInput[2],
-        BMI >= input$bmiInput[1],
-        BMI <= input$bmiInput[2],
-        SYSBP >= input$sysBPInput[1],
-        SYSBP <= input$sysBPInput[2],
-        DIABP >= input$diaBPInput[1],
-        DIABP <= input$diaBPInput[2],
         DIABETES %in% input$diabetesInput,
         HYPERTEN %in% input$htnInput,
         ANGINA %in% input$anginaInput,
@@ -28,9 +30,7 @@ server <- function(input, output, session) {
         ACEINHIB %in% input$aceinhibInput,
         NITRATES %in% input$nitratesInput,
         HYDRAL %in% input$hydralInput,
-        VASOD %in% input$vasodInput,
-        DIGDOSE >= input$digdoseInput[1],
-        DIGDOSE <= input$digdoseInput[2]
+        VASOD %in% input$vasodInput
       ) %>%
       # Drop arm with no patients
       mutate(TRTMT = droplevels(TRTMT)) 
