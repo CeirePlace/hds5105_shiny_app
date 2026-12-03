@@ -4,7 +4,7 @@ Interactive Shiny dashboard exploring patient characteristics and outcomes from 
 
 
 ## Features
-- Filter patients by demographics, medical history, medication and cause of death
+- Filter patients by demographics, medical history and medication.
 - Compared demographics between treatment arms
 - Monthly risk and Kaplan-Meier plots for death, cardiovascular disease and worsening heart failure hospitalisation
 - Risk difference and hazard ratio tables
@@ -36,4 +36,4 @@ Digitalis Investigation Group, (1997). The effect of digoxin on mortality and mo
 
 ## Authors 
 - Sara Bartolo 
-- Ceire Burke
+- Céire Burke
