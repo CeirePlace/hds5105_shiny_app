@@ -51,12 +51,20 @@ outcomes_server <- function(input, output, session, data) {
   # Survival model (patients at risk and deaths each month)
   surv_df <- reactive({
     df <- data()
+    # Generate message when no patients are selected
+    validate(need(nrow(df) > 0, "No patients match the current filters."))
     # Event = Death or CVD hosp or WHF hosp
     event <- input$patient_outcomes
     time_to_event <- paste0(event, "_month")
     surv <- survfit(Surv(df[[time_to_event]], df[[event]] == "Yes")~TRTMT, data = df)
     surv_summary <- summary(surv, times = 0:59)
-    data.frame(Group = surv_summary$strata,
+    # If only one arm is selected survfit has no strata, so add group name manually
+    groups <- if(is.null(surv_summary$strata)) {
+      rep(paste0("TRTMT=", unique(df$TRTMT)), length(surv_summary$time))
+    } else {
+      surv_summary$strata
+    }
+    data.frame(Group = groups,
                Time_months = surv_summary$time, 
                Number_at_risk = surv_summary$n.risk, 
                Number_of_events = surv_summary$n.event)
@@ -81,8 +89,10 @@ outcomes_server <- function(input, output, session, data) {
   # Creating two tables in the time to event table tab (above each other) 
   event_table <- reactive({
     req(input$select_group)
+    # Instead of getting an error, generate a message when the table can't be created
     validate(need(length(input$select_group) == 2,
                   "Select both Placebo and Treatment to compare the groups."))
+    
     event <- input$patient_outcomes
     # Create Table 1: a summary table of events by treatment arm 
     # including number of patients, number (and percentage) who had the event 
@@ -93,6 +103,9 @@ outcomes_server <- function(input, output, session, data) {
       mutate(`% with event` = paste0(round((Events/Patients)*100,1), "%")) %>%
       rename(Treatment = TRTMT)
     
+    # Add message when not enough patients are selecred for the table to work
+    validate(need(nrow(table1) == 2, 
+                   "Not enough patients in both groups to compare. Try widening the filters"))
     # Create Table 2: the stats table, risk difference (Treatment - placebo) + chisquare p-value
     # Risk Difference
     df <- table1 %>% mutate(prop_event = Events/Patients)
@@ -115,6 +128,8 @@ outcomes_server <- function(input, output, session, data) {
   # Kaplan-Meier model: time to event by treatment group (events = death/CVD/WHF)
   km.df <- reactive({
     df <- data() %>% filter(TRTMT %in% input$select_group)
+    # Generate message when no patients are selected for this plot
+    validate(need(nrow(df) > 0, "No patients match the current filters."))
     df$tte <- df[[paste0(input$patient_outcomes, "_month")]]
     df$status <- df[[input$patient_outcomes]] == "Yes"
     km_fit <- surv_fit(Surv(tte, status)~TRTMT, data = df)
@@ -123,11 +138,17 @@ outcomes_server <- function(input, output, session, data) {
   
   # Cox model: hazard ratio for treatment vs placebo for each outcome
   hr <- reactive({
-    validate(need(length(input$select_group) == 2,
-                  "Select both Placebo and Treatment to compare the groups."))
     df <- data() %>% filter(TRTMT %in% input$select_group)
     df$tte <- df[[paste0(input$patient_outcomes, "_month")]]
     df$status <- df[[input$patient_outcomes]] == "Yes"
+    
+    # Instead of getting an error, generate a message when the table can't be created
+    validate(need(length(input$select_group) == 2,
+                  "Select both Placebo and Treatment to compare the groups."),
+             need(n_distinct(df$TRTMT) == 2,
+                  "Not enough patients in both groups to compare. Try widening the filters."),
+             need(sum(df$status, na.rm = TRUE) > 0,
+                  "No events in the filtered data. Hazard ratio can't be calculated."))
     
     cox_model <- coxph(Surv(tte, status) ~ TRTMT, data = df)
     hr_summary <- summary(cox_model)
@@ -212,6 +233,9 @@ outcomes_server <- function(input, output, session, data) {
   output$plot_event <- renderPlotly({
     req(input$select_group)
     plot_data <- surv.df() %>% filter(Group %in% input$select_group)
+    # Instead of getting an error, generate a message when the table can't be created
+    validate(need(nrow(plot_data) > 0, "No data for the selected patient(s)."))
+    
     # Change line colour for each outcome
     line_colour <- switch(input$patient_outcomes,
                           "DEATH" = "tomato",
@@ -292,17 +316,21 @@ outcomes_server <- function(input, output, session, data) {
                       "CVD" = "Probability of no CVD hosp",
                       "WHF" = "Probability of no WHF hosp"
                       )
+    # If only one group is left after filtering, take the group name from the data 
+    # (since survfit has no strata), otherwise take it from the strata names and remove "TRTMT="
+    groups <- if(is.null(km.df()$fit$strata)) unique(as.character(km.df()$data$TRTMT)) else 
+      sub("TRTMT=", "", names(km.df()$fit$strata))
     p2 <- ggsurvplot(km.df()$fit, 
                      data = km.df()$data,
                      xlab = "Months since randomisation",
                      ylab = y_label,
-                     palette = unname(c("Placebo" = colour1, "Treatment" = line_colour)[input$select_group]),
-                     pval = length(input$select_group) == 2,
+                     palette = unname(c("Placebo" = colour1, "Treatment" = line_colour)[groups]),
+                     pval = length(groups) == 2,
                      risk.table = TRUE,
                      break.x.by = 5,
                      xlim = c(0, 60),
                      legend.title = "Treatment Arm",
-                     legend.labs = input$select_group,
+                     legend.labs = groups,
                      risk.table.title = "Number at risk",
                      risk.table.y.text = TRUE,
                      risk.table.fontsize = 3.5,
@@ -314,6 +342,7 @@ outcomes_server <- function(input, output, session, data) {
   # Hazard ratio table
   output$hr_table <- renderTable({
     results <- hr()
+    
     data.frame(
       `Hazard Ratio` = round(results$hr, 2),
       `Lower 95% CI` = round(results$lower_ci, 2),
@@ -327,6 +356,10 @@ outcomes_server <- function(input, output, session, data) {
   # Text output below table to explain the table output in plain words
   output$hr_text <- renderText({
     results <- hr()
+    
+    # generate message instead of error
+    validate(need(!is.na(results$hr) && !is.na(results$p),
+                  "Hazard ratio could not be estimated for the current filters"))
     event_name <- switch(input$patient_outcomes,
       "DEATH" = "death",
       "CVD" = "cardiovascular disease hospitalisation",
