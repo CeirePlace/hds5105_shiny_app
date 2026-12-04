@@ -80,11 +80,15 @@ ui <- dashboardPage(
     # and change colour of header buttons when hovering over them
     # Reset filters button - margins set to 0 to enable centering
     tags$head(
+      # fix header and side bar in place, darken header buttons when hovering over them
+      # make grey are as long as the screen and fix background to grey colour
     tags$style(HTML("
       .main-header { position: fixed; width: 100%; z-index: 1030; }
       .main-sidebar { position: fixed; height: 100vh; overflow-y: auto; }
-      .content-wrapper { padding-top: 50px; }
-      .header-nav:hover { background-color: #007a42 !important; }
+      .content-wrapper { padding-top: 50px; min-height: 100vh !important; } 
+      .wrapper { height: auto !important; min-height: 100vh; }
+      html, body, .wrapper {background-color: #ecf0f5 !important; } 
+      .header-nav:hover { background-color: #007a42 !important; } 
       #reset_filters { margin-left: 0; margin-right: 0; }
     ")),
     # Custom CSS to style the slider
