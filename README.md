@@ -2,6 +2,7 @@
 
 Interactive Shiny dashboard exploring patient characteristics and outcomes from the Digitalis Investigation Group (DIG) trial.
 
+**Live app:** [https://ceire-burke.shinyapps.io/hds5105_shiny_app/](https://ceire-burke.shinyapps.io/hds5105_shiny_app/)
 
 ## Features
 - Filter patients by demographics, medical history and medication.
